@@ -1,14 +1,14 @@
 package services;
 
 
-import dto.VeicoloRequestDTO;
-import dto.VeicoloResponseDTO;
-import dto.VeicoloSummaryDTO;
+import support.dto.VeicoloRequestDTO;
+import support.dto.VeicoloResponseDTO;
+import support.dto.VeicoloSummaryDTO;
 import entities.Filiale;
 import entities.Segmento;
 import entities.Veicolo;
-import mapper.VeicoloMapper;
-import exception.ResourceNotFoundException;
+import support.mapper.VeicoloMapper;
+import support.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
