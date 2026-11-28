@@ -1,6 +1,5 @@
 package security;
 
-import exception.BusinessException;
 import entities.Utente;
 import repository.UtenteRepository;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +7,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import support.exception.BusinessException;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;

@@ -3,6 +3,8 @@ package entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 
 @Entity
 @Table(name = "pagamento")
@@ -25,7 +27,7 @@ public class Pagamento {
     private Noleggio noleggio;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private double importo;
+    private BigDecimal importo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

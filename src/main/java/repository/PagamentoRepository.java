@@ -13,6 +13,6 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, Integer> {
 
     List<Pagamento> findByNoleggio_IdNoleggio(Long idNoleggio);
     boolean existsByNoleggio_IdNoleggioAndStatoIn(Long idNoleggio, Collection<StatoPagamento> stati);
-    Pagamento findByid(Long idPagamento);
+
 
 }

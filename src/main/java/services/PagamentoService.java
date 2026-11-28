@@ -13,6 +13,7 @@ import repository.NoleggioRepository;
 import repository.PagamentoRepository;
 import security.CurrentUserService;
 import services.paymanag.PagamentoCompletatoEvent;
+import services.paymanag.PaymentGateway;
 import support.dto.PagamentoRequestDTO;
 import support.dto.PagamentoResponseDTO;
 import support.exception.BusinessException;
@@ -86,7 +87,7 @@ public class PagamentoService {
     }
 
     private Pagamento getOrThrow(Long id) {
-        return pagamentoRepository.findById(id).orElseThrow(() -> ResourceNotFoundException.of("Pagamento", id));
+        return pagamentoRepository.findById(Math.toIntExact(id)).orElseThrow(() -> ResourceNotFoundException.of("Pagamento", id));
     }
 }
 

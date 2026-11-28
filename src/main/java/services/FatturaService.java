@@ -1,17 +1,19 @@
 package services;
 
-import entities.Fattura;
-import entities.Pagamento;
-import entities.Utente;
+import entities.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import repository.FatturaRepository;
 import repository.PagamentoRepository;
+import security.CurrentUserService;
 import services.paymanag.PagamentoCompletatoEvent;
+import support.dto.FatturaRequestDTO;
 import support.dto.FatturaResponseDTO;
+import support.exception.BusinessException;
 import support.exception.ResourceNotFoundException;
 import support.mapper.FatturaMapper;
 
@@ -36,56 +38,79 @@ public class FatturaService {
     private final FatturaRepository fatturaRepository;
     private final PagamentoRepository pagamentoRepository;
     private final FatturaMapper fatturaMapper;
-
-    public List<FatturaResponseDTO> findByUtente(Utente utente) {
-        return fatturaRepository.findBy().stream()
-                .map(fatturaMapper::toResponseDto)
-                .toList();
-    }
+    private final CurrentUserService currentUserService;
 
     public FatturaResponseDTO findById(Long id) {
-        return fatturaMapper.toResponseDto(getFatturaOrThrow(id));
+        Fattura fattura = fatturaRepository.findById(id)
+                .orElseThrow(() -> ResourceNotFoundException.of("Fattura", id));
+        assertAccesso(fattura);
+        return fatturaMapper.toResponseDto(fattura);
     }
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onPagamentoCompletato(PagamentoCompletatoEvent event) {
-        generaFattura(event.idPagamento());
+    public FatturaResponseDTO findByPagamento(Long idPagamento) {
+        Fattura fattura = fatturaRepository.findByPagamento_IdPagamento(idPagamento)
+                .orElseThrow(() -> new ResourceNotFoundException("Nessuna fattura per il pagamento " + idPagamento));
+        assertAccesso(fattura);
+        return fatturaMapper.toResponseDto(fattura);
     }
 
+    /** Generazione manuale da parte di un admin (il caso normale è quella automatica qui sotto). */
     @Transactional
-    public FatturaResponseDTO generaFattura(Long idPagamento) {
-        Pagamento pagamento = pagamentoRepository.findById(idPagamento)
-                .orElseThrow(() -> ResourceNotFoundException.of("Pagamento", idPagamento));
-
-        // Idempotenza: se per qualche motivo il listener viene invocato due
-        // volte (es. retry), evita di generare fatture duplicate.
-        fatturaRepository.findByPagamento(pagamento).ifPresent(f -> {
-            throw new IllegalStateException(
-                    "Esiste già una fattura per il pagamento " + idPagamento);
-        });
-
-        Fattura fattura = new Fattura();
+    public FatturaResponseDTO create(FatturaRequestDTO dto) {
+        Pagamento pagamento = pagamentoRepository.findById(Math.toIntExact(dto.idPagamento()))
+                .orElseThrow(() -> ResourceNotFoundException.of("Pagamento", dto.idPagamento()));
+        if (pagamento.getStato() != StatoPagamento.COMPLETATO) {
+            throw new BusinessException("Si può fatturare solo un pagamento COMPLETATO");
+        }
+        if (fatturaRepository.existsByPagamento_IdPagamento(pagamento.getIdPagamento())) {
+            throw new BusinessException("Il pagamento ha già una fattura");
+        }
+        if (fatturaRepository.existsByNumero(dto.numero())) {
+            throw new BusinessException("Numero fattura già utilizzato: " + dto.numero());
+        }
+        Fattura fattura = fatturaMapper.toEntity(dto);
         fattura.setPagamento(pagamento);
-        fattura.setNumero(generaNumeroFattura());
-        fattura.setDataEmissione(LocalDate.now());
-        fattura.setImporto(pagamento.getImporto());
-
-        Fattura salvata = fatturaRepository.save(fattura);
-        return fatturaMapper.toResponseDto(salvata);
+        fattura = fatturaRepository.save(fattura);
+        pagamento.setFattura(fattura);
+        return fatturaMapper.toResponseDto(fattura);
     }
 
     /**
-     * ASSUNZIONE: numerazione progressiva semplice. In produzione va gestita
-     * con un contatore atomico/sequence dedicato (per evitare collisioni sotto
-     * concorrenza) e secondo le regole fiscali applicabili (es. reset annuale).
+     * Generazione AUTOMATICA: scatta quando un pagamento diventa COMPLETATO.
+     * L'evento è sincrono, quindi pagamento e fattura vengono salvati nella stessa transazione
+     * (o entrambi o nessuno).
      */
-    private String generaNumeroFattura() {
-        long progressivo = fatturaRepository.count() + 1;
-        return "FT-%d-%06d".formatted(LocalDate.now().getYear(), progressivo);
+    @EventListener
+    @Transactional
+    public void onPagamentoCompletato(PagamentoCompletatoEvent event) {
+        Pagamento pagamento = pagamentoRepository.findById(Math.toIntExact(event.idPagamento()))
+                .orElseThrow(() -> ResourceNotFoundException.of("Pagamento", event.idPagamento()));
+        if (fatturaRepository.existsByPagamento_IdPagamento(pagamento.getIdPagamento())) {
+            return;
+        }
+        Fattura fattura = Fattura.builder()
+                .pagamento(pagamento)
+                .numero(generaNumero(pagamento))
+                .descrizione(generaDescrizione(pagamento))
+                .build();
+        pagamento.setFattura(fatturaRepository.save(fattura));
     }
 
-    private Fattura getFatturaOrThrow(Long id) {
-        return fatturaRepository.findById(id)
-                .orElseThrow(() -> ResourceNotFoundException.of("Fattura", id));
+    // Il numero deriva dall'id del pagamento (relazione 1:1) quindi è sempre unico.
+    // Se serve una numerazione progressiva fiscale senza buchi, usa una sequence dedicata.
+    private String generaNumero(Pagamento pagamento) {
+        return "FT-%d-%06d".formatted(LocalDate.now().getYear(), pagamento.getIdPagamento());
+    }
+
+    private String generaDescrizione(Pagamento pagamento) {
+        Noleggio n = pagamento.getNoleggio();
+        Veicolo v = n.getVeicolo();
+        return "Noleggio %s %s (%s) dal %s al %s".formatted(
+                v.getMarca(), v.getModello(), v.getTarga(), n.getDataRitiro(), n.getDataConsegna());
+    }
+
+    private void assertAccesso(Fattura fattura) {
+        currentUserService.assertOwnerOrAdmin(
+                fattura.getPagamento().getNoleggio().getUtente().getIdUtente());
     }
 }

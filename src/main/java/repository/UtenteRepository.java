@@ -14,5 +14,6 @@ public interface UtenteRepository extends JpaRepository<Utente, Long> {
     List<Utente> findByCognome(String cognome);
     List<Utente> findByTelefono(String telefono);
     Optional<Utente> findByKeycloakId(String keycloakId);
+    boolean existsByCodiceFiscale(String codiceFiscale);
 
 }

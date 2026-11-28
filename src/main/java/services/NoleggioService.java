@@ -14,6 +14,7 @@ import support.dto.NoleggioSummaryDTO;
 import support.exception.ResourceNotFoundException;
 import support.mapper.NoleggioMapper;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -137,10 +138,10 @@ public class NoleggioService {
         }
     }
 
-    private double calcolaImporto(Veicolo veicolo, LocalDate dataRitiro, LocalDate dataConsegna) {
+    private BigDecimal calcolaImporto(Veicolo veicolo, LocalDate dataRitiro, LocalDate dataConsegna) {
         long giorni = Math.max(ChronoUnit.DAYS.between(dataRitiro, dataConsegna), 1);
-        double tariffaGiornaliera = veicolo.getSegmento().getTariffa();
-        return tariffaGiornaliera*giorni;
+        BigDecimal tariffaGiornaliera = veicolo.getSegmento().getTariffa();
+        return tariffaGiornaliera.multiply(BigDecimal.valueOf(giorni));
     }
 
     // --- lookup helper ---
