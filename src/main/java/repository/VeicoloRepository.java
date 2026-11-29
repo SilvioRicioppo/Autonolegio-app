@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface VeicoloRepository extends JpaRepository<Veicolo, Long> {
 
@@ -17,6 +18,7 @@ public interface VeicoloRepository extends JpaRepository<Veicolo, Long> {
     List<Veicolo> findBySegmento_IdSegmento(Long idSegmento);
 
     List<Veicolo> findBySede_IdFiliale(Long idFiliale);
+    Optional<Veicolo> findByIdForUpdate(@Param("id") Long id);
 
     // Veicoli marcati come disponibili E senza noleggi attivi/prenotati che si sovrappongono al periodo richiesto
     @Query("""
@@ -40,6 +42,9 @@ public interface VeicoloRepository extends JpaRepository<Veicolo, Long> {
             @Param("idSegmento") Long idSegmento,
             @Param("idFiliale") Long idFiliale
     );
+
+
+
 
 }
 
