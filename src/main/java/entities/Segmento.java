@@ -3,6 +3,7 @@ package entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -26,7 +27,7 @@ public class Segmento {
     private String nome; // es. "Economy", "SUV", "Luxury"
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private double tariffa; // tariffa giornaliera base
+    private BigDecimal tariffa; // tariffa giornaliera base
 
     @OneToMany(mappedBy = "segmento", fetch = FetchType.LAZY)
     @Builder.Default

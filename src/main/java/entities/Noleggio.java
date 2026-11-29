@@ -3,6 +3,7 @@ package entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -38,7 +39,7 @@ public class Noleggio {
     private Filiale sedeConsegna;
 
     @Column(nullable = false, precision = 10, scale = 2)
-    private double importo;
+    private BigDecimal importo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "utente", nullable = false)

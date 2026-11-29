@@ -41,6 +41,10 @@ public class Utente {
     @Column(name = "data_nascita", nullable = false)
     private LocalDate dataNascita;
 
+    // ID dell'utente in Keycloak (claim "sub" del token JWT).
+    // Collega l'entity locale all'identità gestita da Keycloak.
+    @Column(name = "keycloak_id", nullable = false, unique = true, length = 36)
+    private String keycloakId;
 
     @OneToMany(mappedBy = "utente", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default

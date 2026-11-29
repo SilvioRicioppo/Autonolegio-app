@@ -1,8 +1,8 @@
 package controller;
 
-import dto.VeicoloRequestDTO;
-import dto.VeicoloResponseDTO;
-import dto.VeicoloSummaryDTO;
+import support.dto.VeicoloRequestDTO;
+import support.dto.VeicoloResponseDTO;
+import support.dto.VeicoloSummaryDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
