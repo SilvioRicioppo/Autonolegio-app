@@ -33,14 +33,12 @@ public class UtenteController {
         return utenteService.updateMe(dto);
     }
 
-    @Operation(summary = "Elenco utenti (admin)")
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public List<UtenteSummaryDTO> findAll() {
         return utenteService.findAll();
     }
 
-    @Operation(summary = "Dettaglio utente (admin)")
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public UtenteResponseDTO findById(@PathVariable Long id) {

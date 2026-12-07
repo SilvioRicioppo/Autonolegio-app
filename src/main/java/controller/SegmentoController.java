@@ -22,33 +22,28 @@ public class SegmentoController {
 
     private final SegmentoService segmentoService;
 
-    @Operation(summary = "Elenco segmenti con tariffe (pubblico)")
     @GetMapping
     public List<SegmentoResponseDTO> findAll() {
         return segmentoService.findAll();
     }
 
-    @Operation(summary = "Dettaglio segmento (pubblico)")
     @GetMapping("/{id}")
     public SegmentoResponseDTO findById(@PathVariable Long id) {
         return segmentoService.findById(id);
     }
 
-    @Operation(summary = "Crea segmento (admin)")
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<SegmentoResponseDTO> create(@Valid @RequestBody SegmentoRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(segmentoService.create(dto));
     }
 
-    @Operation(summary = "Aggiorna segmento (admin)")
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public SegmentoResponseDTO update(@PathVariable Long id, @Valid @RequestBody SegmentoRequestDTO dto) {
         return segmentoService.update(id, dto);
     }
 
-    @Operation(summary = "Elimina segmento (admin)")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {

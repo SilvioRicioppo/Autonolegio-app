@@ -29,7 +29,7 @@ public class DocumentoService {
                 .map(documentoMapper::toResponseDto).toList();
     }
 
-    /** Solo admin (il controller applica @PreAuthorize). */
+    /** Solo admin */
     public List<DocumentoResponseDTO> findByUtente(Long idUtente) {
         return documentoRepository.findByUtente_IdUtenteOrderByScadenzaDesc(idUtente).stream()
                 .map(documentoMapper::toResponseDto).toList();

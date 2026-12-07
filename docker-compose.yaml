@@ -1,4 +1,4 @@
-# Sviluppo locale (backend da IntelliJ):
+# Sviluppo locale :
 #   docker compose up -d mysql-app mysql-keycloak keycloak
 # Stack completo con backend containerizzato:
 #   docker compose up -d --build

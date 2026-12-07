@@ -25,26 +25,22 @@ public class NoleggioController {
 
     private final NoleggioService noleggioService;
 
-    @Operation(summary = "Prenota un veicolo (importo e stato li calcola il server)")
     @PostMapping
     public ResponseEntity<NoleggioResponseDTO> create(@Valid @RequestBody NoleggioRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(noleggioService.create(dto));
     }
 
-    @Operation(summary = "I miei noleggi")
     @GetMapping("/miei")
     public List<NoleggioSummaryDTO> miei() {
         return noleggioService.findMiei();
     }
 
-    @Operation(summary = "Tutti i noleggi, filtrabili per stato (admin)")
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
     public List<NoleggioSummaryDTO> findAll(@RequestParam(required = false) StatoNoleggio stato) {
         return noleggioService.findAll(stato);
     }
 
-    @Operation(summary = "Dettaglio noleggio (proprietario o admin)")
     @GetMapping("/{id}")
     public NoleggioResponseDTO findById(@PathVariable Long id) {
         return noleggioService.findById(id);

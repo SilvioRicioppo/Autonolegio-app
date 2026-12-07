@@ -97,7 +97,6 @@ public class FatturaService {
     }
 
     // Il numero deriva dall'id del pagamento (relazione 1:1) quindi è sempre unico.
-    // Se serve una numerazione progressiva fiscale senza buchi, usa una sequence dedicata.
     private String generaNumero(Pagamento pagamento) {
         return "FT-%d-%06d".formatted(LocalDate.now().getYear(), pagamento.getIdPagamento());
     }
