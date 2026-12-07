@@ -20,19 +20,18 @@ public class FatturaController {
 
     private final FatturaService fatturaService;
 
-    @Operation(summary = "Dettaglio fattura (proprietario o admin)")
     @GetMapping("/{id}")
     public FatturaResponseDTO findById(@PathVariable Long id) {
         return fatturaService.findById(id);
     }
 
-    @Operation(summary = "Fattura di un pagamento (proprietario o admin)")
+
     @GetMapping("/pagamento/{idPagamento}")
     public FatturaResponseDTO findByPagamento(@PathVariable Long idPagamento) {
         return fatturaService.findByPagamento(idPagamento);
     }
 
-    @Operation(summary = "Genera manualmente una fattura (admin) - di norma è automatica")
+
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<FatturaResponseDTO> create(@Valid @RequestBody FatturaRequestDTO dto) {

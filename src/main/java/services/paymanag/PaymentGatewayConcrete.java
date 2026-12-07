@@ -11,7 +11,6 @@ import static entities.MetodoPagamento.CONTANTI;
 /**
  * Implementazione FINTA per sviluppo: carte e PayPal vanno a buon fine subito,
  * bonifico e contanti restano IN_ATTESA finché un admin non conferma l'incasso.
- * Sostituiscila con un'implementazione reale (es. Stripe) mantenendo l'interfaccia.
  */
 @Component
 public class PaymentGatewayConcrete implements PaymentGateway {

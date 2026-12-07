@@ -121,7 +121,6 @@ public class NoleggioService {
         noleggio.setStato(StatoNoleggio.ANNULLATO);
 
         // I pagamenti già incassati risultano rimborsati.
-        // TODO: chiamare il gateway di pagamento per il rimborso effettivo.
         noleggio.getPagamenti().stream()
                 .filter(p -> p.getStato() == StatoPagamento.COMPLETATO)
                 .forEach(p -> p.setStato(StatoPagamento.RIMBORSATO));

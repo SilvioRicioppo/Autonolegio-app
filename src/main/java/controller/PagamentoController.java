@@ -22,25 +22,22 @@ public class PagamentoController {
 
     private final PagamentoService pagamentoService;
 
-    @Operation(summary = "Paga un noleggio (importo preso dal noleggio; se COMPLETATO genera la fattura)")
+
     @PostMapping
     public ResponseEntity<PagamentoResponseDTO> create(@Valid @RequestBody PagamentoRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(pagamentoService.create(dto));
     }
 
-    @Operation(summary = "Dettaglio pagamento (proprietario o admin)")
     @GetMapping("/{id}")
     public PagamentoResponseDTO findById(@PathVariable Long id) {
         return pagamentoService.findById(id);
     }
 
-    @Operation(summary = "Pagamenti di un noleggio (proprietario o admin)")
     @GetMapping("/noleggio/{idNoleggio}")
     public List<PagamentoResponseDTO> findByNoleggio(@PathVariable Long idNoleggio) {
         return pagamentoService.findByNoleggio(idNoleggio);
     }
 
-    @Operation(summary = "Conferma incasso di un pagamento IN_ATTESA (admin)")
     @PatchMapping("/{id}/conferma")
     @PreAuthorize("hasRole('ADMIN')")
     public PagamentoResponseDTO conferma(@PathVariable Long id) {
