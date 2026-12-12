@@ -1,0 +1,24 @@
+package com.services.paymanag;
+
+import com.entities.MetodoPagamento;
+import com.entities.StatoPagamento;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+
+/**
+ * Implementazione FINTA per sviluppo: carte e PayPal vanno a buon fine subito,
+ * bonifico e contanti restano IN_ATTESA finché un admin non conferma l'incasso.
+ */
+@Component
+public class PaymentGatewayConcrete implements PaymentGateway {
+
+
+    @Override
+    public StatoPagamento addebita(BigDecimal importo, MetodoPagamento metodo) {
+        return switch (metodo) {
+            case BONIFICO, CONTANTI -> StatoPagamento.IN_ATTESA;
+            default -> StatoPagamento.COMPLETATO;
+        };
+    }
+}

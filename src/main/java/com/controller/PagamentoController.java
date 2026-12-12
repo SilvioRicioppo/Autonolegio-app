@@ -1,0 +1,46 @@
+package com.controller;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import com.services.PagamentoService;
+import com.support.dto.PagamentoRequestDTO;
+import com.support.dto.PagamentoResponseDTO;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/pagamenti")
+@RequiredArgsConstructor
+@Tag(name = "Pagamenti")
+public class PagamentoController {
+
+    private final PagamentoService pagamentoService;
+
+
+    @PostMapping
+    public ResponseEntity<PagamentoResponseDTO> create(@Valid @RequestBody PagamentoRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(pagamentoService.create(dto));
+    }
+
+    @GetMapping("/{id}")
+    public PagamentoResponseDTO findById(@PathVariable Long id) {
+        return pagamentoService.findById(id);
+    }
+
+    @GetMapping("/noleggio/{idNoleggio}")
+    public List<PagamentoResponseDTO> findByNoleggio(@PathVariable Long idNoleggio) {
+        return pagamentoService.findByNoleggio(idNoleggio);
+    }
+
+    @PatchMapping("/{id}/conferma")
+    @PreAuthorize("hasRole('ADMIN')")
+    public PagamentoResponseDTO conferma(@PathVariable Long id) {
+        return pagamentoService.conferma(id);
+    }
+}
+

@@ -7,12 +7,12 @@ services:
   mysql-app:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: autonoleggio_db
+      DB_URL: jdbc:mysql://mysql-app:3306/autonoleggio_db
       MYSQL_USER: autonoleggio
       MYSQL_PASSWORD: autonoleggio
       MYSQL_ROOT_PASSWORD: admin
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_app_data:/var/lib/mysql
     healthcheck:
@@ -56,10 +56,10 @@ services:
         condition: service_healthy
 
   backend:
-    build: ./src
+    build: docker/Dockerfile
     environment:
       SPRING_PROFILES_ACTIVE: dev
-      DB_URL: jdbc:mysql://mysql-app:3306/autonoleggio
+      DB_URL: jdbc:mysql://mysql-app:3306/autonoleggio_db
       DB_USER: autonoleggio
       DB_PASSWORD: autonoleggio
       # "iss" dei token = URL pubblico di Keycloak (quello usato dal browser)
